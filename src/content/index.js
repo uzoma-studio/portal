@@ -88,16 +88,27 @@ const Index = () => {
                 const draft = loadDraftFromLocalStorage(space.id);
                 if (!draft) return;
                 const restoredImages = await Promise.all((draft.images || []).map(async image => {
-                    if (!image.localId) return image;
+                    const normalizedImage = {
+                        ...image,
+                        linkToPage: image.linkToPage && typeof image.linkToPage === 'object'
+                            ? image.linkToPage.id ?? image.linkToPage._id ?? null
+                            : image.linkToPage ?? null,
+                    };
+                    if (!image.localId) return normalizedImage;
                     const file = await getDraftImage(image.localId);
                     return file ? {
-                        ...image,
+                        ...normalizedImage,
                         file,
                         image: { ...image.image, url: URL.createObjectURL(file) },
-                    } : image;
+                    } : normalizedImage;
                 }));
                 setImages(restoredImages);
-                setTexts(draft.texts);
+                setTexts((draft.texts || []).map(text => ({
+                    ...text,
+                    linkToPage: text.linkToPage && typeof text.linkToPage === 'object'
+                        ? text.linkToPage.id ?? text.linkToPage._id ?? null
+                        : text.linkToPage ?? null,
+                })));
                 if (draft.space) {
                     setSpace(draft.space);
                     if (draft.space.settings) {
