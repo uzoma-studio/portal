@@ -141,9 +141,17 @@ const RenderSpaceImages = ({ isBuildMode, currentEditImageId, setCurrentEditImag
                                 />
                             )}
                             {hoveredImageId === id && linkToPage && (() => {
-                                const tooltipText = typeof linkToPage === 'string'
-                                    ? linkToPage
-                                    : pages?.find(p => p.id === linkToPage )?.title || 'Internal link';
+                                let tooltipText = '';
+                                if(typeof linkToPage === 'string'){
+                                    tooltipText = linkToPage
+                                } else if(typeof linkToPage === 'object' && linkToPage.contentType === 'page'){
+                                    tooltipText = linkToPage.title
+                                } else {
+                                    tooltipText = 'Internal link'
+                                }
+                                // const tooltipText = typeof linkToPage === 'string'
+                                //     ? linkToPage
+                                //     : pages?.find(p => p.id === linkToPage )?.title || 'Internal link';
                                 return <StyledImageTooltip>{tooltipText}</StyledImageTooltip>;
                             })()}
                         </StyledSpaceImage>
