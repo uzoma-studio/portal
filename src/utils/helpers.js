@@ -177,6 +177,9 @@ export const handleMediaDelete = async (mediaId) => {
         method: 'DELETE',
       });
 
+      // Treat an already-missing media record as deleted; this makes cleanup safe to retry.
+      if (response.status === 404) return true;
+
       const responseData = await response.json();
 
       if (!response.ok) {

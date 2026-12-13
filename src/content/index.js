@@ -195,9 +195,12 @@ const Index = () => {
                         try {
                             // Draft image files stay in IndexedDB until the user saves the space.
                             const file = image.file || await getDraftImage(image.localId);
-                            const imageUpload = image.image?.id || (file ? await handleMediaUpload(file) : null);
+                            // The editor renders the media URL immediately after save, so keep the full media doc in state.
+                            const imageUpload = image.image?.id
+                                ? image.image
+                                : (file ? await handleMediaUpload(file, true) : null);
 
-                            if (imageUpload) {
+                            if (imageUpload?.id) {
                                 updatedImages.push({
                                     image: imageUpload,
                                     size: image.size,
@@ -257,17 +260,31 @@ const Index = () => {
             if (updatedSpace?.id) {
                 await Promise.all(spaceImages.filter(image => image.localId).map(image => deleteDraftImage(image.localId)));
                 clearDraftFromLocalStorage(space.id);
+                // Payload assigns IDs to array rows; its returned document also has the canonical saved image relationships.
+                const persistedImages = (updatedSpace.images || updatedImages).map((savedImage, index) => {
+                    const localImage = updatedImages[index] || {};
+                    const savedMedia = savedImage.image;
+                    return {
+                        ...localImage,
+                        ...savedImage,
+                        id: savedImage.id || localImage.id,
+                        image: savedMedia && typeof savedMedia === 'object' && savedMedia.url
+                            ? savedMedia
+                            : localImage.image,
+                    };
+                });
+                const persistedSpace = { ...spaceData, images: persistedImages };
                 // Advance the baseline only after the server confirms the save.
                 const persistedSnapshot = {
-                    images: updatedImages,
+                    images: persistedImages,
                     texts: updatedTexts,
                     pages: snapshot.pages,
-                    space: spaceData,
+                    space: persistedSpace,
                 };
                 savedSnapshotRef.current = persistedSnapshot;
-                setImages(updatedImages);
+                setImages(persistedImages);
                 setTexts(updatedTexts);
-                setSpace(spaceData);
+                setSpace(persistedSpace);
                 setSaveStatus('saved');
                 if (!autoSave) setMessage({ type: 'success', text: 'Space saved successfully!' });
             } else {
