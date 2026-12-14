@@ -167,12 +167,9 @@ const Index = () => {
                         try {
                             // Draft image files stay in IndexedDB until the user saves the space.
                             const file = image.file || await getDraftImage(image.localId);
-                            // The editor renders the media URL immediately after save, so keep the full media doc in state.
-                            const imageUpload = image.image?.id
-                                ? image.image
-                                : (file ? await handleMediaUpload(file, true) : null);
+                            const imageUpload = image.image?.id || (file ? await handleMediaUpload(file) : null);
 
-                            if (imageUpload?.id) {
+                            if (imageUpload) {
                                 updatedImages.push({
                                     image: imageUpload,
                                     size: image.size,

@@ -46,9 +46,6 @@ const RenderSpaceImages = ({ isBuildMode, currentEditImageId, setCurrentEditImag
     return (
         <>
             { spaceImages.map(({ id, image, position, size, linkToPage }, index) => {
-                const imageSrc = typeof image === 'object' ? image?.url : null;
-                const imageKey = id || image?.id || imageSrc || `space-image-${index}`;
-
                 // Calculate pixel positions from percentages
                 
                 const pixelX = (position.x / 100) * currentDimensions.width
@@ -59,7 +56,7 @@ const RenderSpaceImages = ({ isBuildMode, currentEditImageId, setCurrentEditImag
                 const pixelHeight = (size.height / 100) * currentDimensions.height
 
                 return <Rnd
-                        key={imageKey}
+                        key={id}
                         position={{
                             x: pixelX,
                             y: pixelY
@@ -131,15 +128,13 @@ const RenderSpaceImages = ({ isBuildMode, currentEditImageId, setCurrentEditImag
                             $isBuildMode={isBuildMode}
                             onDragStart={(e) => e.preventDefault()}
                         >
-                            {imageSrc && (
-                                <Image
-                                    src={imageSrc}
-                                    alt={image.alt || `space image ${image.filename}`}
-                                    fill
-                                    style={{ objectFit: 'contain' }}
-                                    draggable={false}
-                                />
-                            )}
+                            <Image
+                                src={image.url} 
+                                alt={image.alt || `space image ${image.filename}`}
+                                fill
+                                style={{ objectFit: 'contain' }}
+                                draggable={false}
+                            />
                             {hoveredImageId === id && linkToPage && (() => {
                                 let tooltipText = '';
                                 if(typeof linkToPage === 'string'){
