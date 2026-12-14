@@ -10,14 +10,15 @@ import UserProfile from '@/widgets/Authentication/UserProfile'
 const SpaceCard = ({ space }) => (
   <Link href={`/${space.domain}`} className="group block min-w-0 text-indigo-950 no-underline">
     <div
-      className="relative aspect-[4/3] w-full overflow-hidden rounded-xl shadow-sm transition group-hover:-translate-y-1 group-hover:shadow-lg"
+      className="relative aspect-[4/3] w-full overflow-hidden rounded-xl shadow-sm transition group-hover:-translate-y-1 group-hover:shadow-lg h-[200px] w-[80%]"
       style={{
         backgroundColor: space.backgroundColor,
         backgroundImage: space.coverImageUrl
           ? `url("${space.coverImageUrl}")`
           : `linear-gradient(135deg, ${space.backgroundColor}, ${space.secondaryColor})`,
-        backgroundSize: 'cover',
+        backgroundSize: 'contain',
         backgroundPosition: 'center',
+        backgroundRepeat: 'no-repeat'
       }}
       role="img"
       aria-label={`${space.name} cover`}

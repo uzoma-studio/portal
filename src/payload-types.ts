@@ -299,6 +299,7 @@ export interface Space {
    * Select the user who owns this space
    */
   owner: number | User;
+  coverImage?: (number | null) | Media;
   texts?:
     | {
         [k: string]: unknown;
@@ -868,6 +869,7 @@ export interface SpacesSelect<T extends boolean = true> {
         theme?: T;
       };
   owner?: T;
+  coverImage?: T;
   texts?: T;
   images?:
     | T

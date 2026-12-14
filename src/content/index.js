@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react'
 import Image from 'next/image';
+import { toBlob } from 'html-to-image';
 
 import { StyledDisplayModeWrapper, StyledHeaderContainer, StyledPortalLogo, StyledControlsContainer } from './styles'
 import { StyledMessage } from '@/styles/rootStyles';
@@ -156,6 +157,7 @@ const Index = () => {
 
     const saveSpaceEdits = async () => {
         setIsSaving(true);
+        let uploadedCoverId = null;
         try {
             // Start with existing non-preview images
             const updatedImages = spaceImages.filter(img => !img.isPreview);
@@ -213,19 +215,51 @@ const Index = () => {
                 return text;
             });
 
+            // Capture the rendered space, excluding editor controls, then save the
+            // uploaded cover in the same update as the edited space content.
+            const captureRoot = document.querySelector('[data-space-capture]');
+            let coverImage = space.coverImage?.id || space.coverImage || null;
+            if (captureRoot) {
+                try {
+                    if (document.fonts?.ready) await document.fonts.ready;
+                    await Promise.all(Array.from(captureRoot.querySelectorAll('img')).map(img => img.decode?.().catch(() => undefined)));
+                    captureRoot.setAttribute('data-space-capturing', 'true');
+                    const blob = await toBlob(captureRoot, {
+                        cacheBust: true,
+                        pixelRatio: 1,
+                        filter: node => !node.hasAttribute?.('data-snapshot-ignore'),
+                    });
+                    if (!blob) throw new Error('Could not create a snapshot image');
+                    const file = new File([blob], `${space.domain || 'space'}-cover.png`, { type: blob.type || 'image/png' });
+                    const uploadedCover = await handleMediaUpload(file, true);
+                    uploadedCoverId = uploadedCover?.id || null;
+                    if (!uploadedCoverId) throw new Error('Snapshot upload returned no media ID');
+                    coverImage = uploadedCoverId;
+                } catch (snapshotError) {
+                    console.error('Could not refresh space cover snapshot:', snapshotError);
+                } finally {
+                    captureRoot.removeAttribute('data-space-capturing');
+                }
+            }
+
             const spaceData = {
                 ...space,
                 images: updatedImages,
-                texts: updatedTexts
+                texts: updatedTexts,
+                coverImage,
             };
             
             const updatedSpace = await updateEntry('spaces', space.id, spaceData);
             
             if (updatedSpace?.id) {
+                if (uploadedCoverId) setSpace({ ...spaceData, coverImage: { id: uploadedCoverId } });
                 await Promise.all(spaceImages.filter(image => image.localId).map(image => deleteDraftImage(image.localId)));
                 clearDraftFromLocalStorage(space.id);
                 setMessage({ type: 'success', text: 'Space edited successfully!' });
             } else {
+                if (uploadedCoverId) {
+                    fetch(`/api/media/${uploadedCoverId}`, { method: 'DELETE' }).catch(error => console.error('Could not clean up unused cover snapshot:', error));
+                }
                 setMessage({ type: 'error', text: 'Failed to edit space. Please try again' });
             }
             
@@ -236,6 +270,9 @@ const Index = () => {
 
             setIsBuildMode(false);
         } catch (error) {
+            if (uploadedCoverId) {
+                fetch(`/api/media/${uploadedCoverId}`, { method: 'DELETE' }).catch(cleanupError => console.error('Could not clean up unused cover snapshot:', cleanupError));
+            }
             setIsSaving(false);
             console.error('Error in saveSpaceEdits:', error);
             setMessage({ type: 'error', text: `Error saving space: ${error.message}` });
@@ -254,7 +291,7 @@ const Index = () => {
             backgroundDimensions={backgroundDimensions}
             setBackgroundDimensions={setBackgroundDimensions}
         >
-            <StyledHeaderContainer>
+            <StyledHeaderContainer data-snapshot-ignore>
                 {
                     isCurrentUserSpaceOwner ? (
                         <>
@@ -352,6 +389,7 @@ const Index = () => {
             {/* Render Currently Opened Page */}
             {
                 currentPage && 
+                    <div data-snapshot-ignore>
                     <RenderPages>
                         <SinglePage
                             pageData={currentPage}
@@ -361,20 +399,22 @@ const Index = () => {
                             setShowPage={setCurrentPageId}
                         />
                     </RenderPages>
+                    </div>
             }
 
             {/* Render Build Mode */}
             { isBuildMode && isCurrentUserSpaceOwner &&
                 <>
                     { isModalOpen && 
-                        <ModalWrapper tabName='Add Page' modalCloseFn={() => setIsModalOpen(false)} isFullHeight={true}>
+                        <div data-snapshot-ignore><ModalWrapper tabName='Add Page' modalCloseFn={() => setIsModalOpen(false)} isFullHeight={true}>
                             <AddPageModal
                                 setIsModalOpen={setIsModalOpen} 
                                 isCreatePageMode={true}  
                                 pageCoords={pageCoords}
                             />
-                        </ModalWrapper>
+                        </ModalWrapper></div>
                     }
+                    <div data-snapshot-ignore>
                     <ElementControl
                         selectedImageId={currentEditImageId}
                         selectedTextId={currentEditTextId}
@@ -389,10 +429,13 @@ const Index = () => {
                     <Toolbar 
                         backgroundDimensions={backgroundDimensions} 
                     />
+                    </div>
+                    <div data-snapshot-ignore>
                     {message.text && (
                         <StyledMessage className={message.type}>{message.text}</StyledMessage>
                     )}
                     { showEditSpaceModal && <EditSpaceModal modalCloseFn={() => setShowEditSpaceModal(false)} />}
+                    </div>
                 </>
             }
         </BackgroundContainer>

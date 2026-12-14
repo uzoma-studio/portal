@@ -66,6 +66,7 @@ const BackgroundContainer = ({ children, isBuildMode, setIsBuildMode, currentEdi
 
   return (
     <StyledBackgroundContainer 
+        data-space-capture
         $settings={theme}
         $isBuildMode={isBuildMode}
         ref={backgroundRef}

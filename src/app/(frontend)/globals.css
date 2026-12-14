@@ -143,3 +143,17 @@ h6 {
     cursor: se-resize;
     box-shadow: 0 0 3px rgba(0,0,0,0.3);
 }
+
+[data-space-capturing="true"] .active-edit-image {
+    border: none !important;
+    box-shadow: none !important;
+}
+
+[data-space-capturing="true"] .active-edit-image::after {
+    display: none !important;
+}
+
+[data-space-capturing="true"] .active-edit-text {
+    outline: none !important;
+    box-shadow: none !important;
+}

@@ -44,6 +44,11 @@ export const Spaces: CollectionConfig = {
       },
     },
     {
+      name: 'coverImage',
+      type: 'upload',
+      relationTo: 'media',
+    },
+    {
       name: 'texts',
       type: 'json',
       label: 'Texts',

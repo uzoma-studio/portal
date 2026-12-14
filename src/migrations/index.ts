@@ -6,6 +6,7 @@ import * as migration_20250626_204043_adds_columns_to_pages from './20250626_204
 import * as migration_20250823_143531_adds_space_images from './20250823_143531_adds_space_images';
 import * as migration_20260216_141538 from './20260216_141538';
 import * as migration_20260303_215402 from './20260303_215402';
+import * as migration_20261214_230000_add_space_cover_image from './20261214_230000_add_space_cover_image';
 
 export const migrations = [
   {
@@ -47,5 +48,10 @@ export const migrations = [
     up: migration_20260303_215402.up,
     down: migration_20260303_215402.down,
     name: '20260303_215402'
+  },
+  {
+    up: migration_20261214_230000_add_space_cover_image.up,
+    down: migration_20261214_230000_add_space_cover_image.down,
+    name: '20261214_230000_add_space_cover_image',
   },
 ];

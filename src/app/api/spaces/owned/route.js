@@ -4,7 +4,7 @@ import { headers } from 'next/headers';
 import config from '@payload-config';
 
 const toSpaceCard = (space) => {
-  const cover = space.images?.find(item => item.image?.url)?.image;
+  const cover = space.coverImage?.url ? space.coverImage : space.images?.find(item => item.image?.url)?.image;
   return {
     id: space.id,
     name: space.name,
