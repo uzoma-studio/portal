@@ -52,7 +52,7 @@ const UploadImageModal = ({ setIsModalOpen, backgroundDimensions }) => {
                 id: `preview_${images.length}_${file.lastModified}`,
                 file,
                 localId,
-                image: {alt: `preview of image ${file.name}`, url: previewUrl},
+                image: {alt: `preview of image ${file.name}`, url: previewUrl, width, height},
                 position: {x: 0, y: 0},
                 // save size as percentage for responsiveness
                 size: {width: percentWidth, height: percentHeight},

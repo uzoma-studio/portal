@@ -12,6 +12,7 @@ const RenderSpaceImages = ({ isBuildMode, currentEditImageId, setCurrentEditImag
     const [currentDimensions, setCurrentDimensions] = useState({ width: 0, height: 0 });
     const [resizedImages, setResizedImages] = useState(new Set());
     const [hoveredImageId, setHoveredImageId] = useState(null);
+    const [loadedAspectRatios, setLoadedAspectRatios] = useState({});
 
     // Update dimensions when backgroundDimensions change
     useEffect(() => {
@@ -54,17 +55,30 @@ const RenderSpaceImages = ({ isBuildMode, currentEditImageId, setCurrentEditImag
                 // Calculate size from percentages
                 const pixelWidth = (size.width / 100) * currentDimensions.width
                 const pixelHeight = (size.height / 100) * currentDimensions.height
+                const aspectRatio = image?.width > 0 && image?.height > 0
+                    ? image.width / image.height
+                    : loadedAspectRatios[id]
+                // Fit the resize frame to the visible image content when stored dimensions have letterboxing.
+                const visibleWidth = aspectRatio
+                    ? Math.min(pixelWidth, pixelHeight * aspectRatio)
+                    : pixelWidth
+                const visibleHeight = aspectRatio
+                    ? visibleWidth / aspectRatio
+                    : pixelHeight
+                const visibleX = pixelX + (pixelWidth - visibleWidth) / 2
+                const visibleY = pixelY + (pixelHeight - visibleHeight) / 2
 
                 return <Rnd
                         key={id}
                         position={{
-                            x: pixelX,
-                            y: pixelY
+                            x: visibleX,
+                            y: visibleY
                         }}
                         size={{
-                            width: pixelWidth,
-                            height: pixelHeight
+                            width: visibleWidth,
+                            height: visibleHeight
                         }}
+                        lockAspectRatio={aspectRatio || true}
                         onClick={(e) => handleImageClick(id, e)}
                         onMouseEnter={() => setHoveredImageId(id)}
                         onMouseLeave={() => setHoveredImageId(null)}
@@ -105,6 +119,10 @@ const RenderSpaceImages = ({ isBuildMode, currentEditImageId, setCurrentEditImag
                                     x: (direction.x / currentDimensions.width) * 100,
                                     y: (direction.y / currentDimensions.height) * 100
                                     },
+                                    size: {
+                                        width: (visibleWidth / currentDimensions.width) * 100,
+                                        height: (visibleHeight / currentDimensions.height) * 100
+                                    },
                                     isEdited: true
                                 };
                                 }
@@ -133,6 +151,14 @@ const RenderSpaceImages = ({ isBuildMode, currentEditImageId, setCurrentEditImag
                                 alt={image.alt || `space image ${image.filename}`}
                                 fill
                                 style={{ objectFit: 'contain' }}
+                                onLoad={(event) => {
+                                    const { naturalWidth, naturalHeight } = event.currentTarget;
+                                    if (!naturalWidth || !naturalHeight || loadedAspectRatios[id]) return;
+                                    setLoadedAspectRatios(prev => ({
+                                        ...prev,
+                                        [id]: naturalWidth / naturalHeight,
+                                    }));
+                                }}
                                 draggable={false}
                             />
                             {hoveredImageId === id && linkToPage && (() => {
@@ -162,7 +188,7 @@ export const StyledSpaceImage = styled.div`
     position: relative;
     width: 100%;
     height: 100%;
-    object-fit: contain;
+    object-fit: cover;
     overflow: visible;
     cursor: ${props => {
         if (!props.$isBuildMode) {
