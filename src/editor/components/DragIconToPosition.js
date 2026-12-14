@@ -1,4 +1,7 @@
 import React, { useState, useEffect } from 'react';
+import styled from 'styled-components';
+import { StyledMessage } from '@/styles/rootStyles';
+import { updatePage } from 'data/createContent.server';
 import { useSpace } from '@/context/SpaceProvider';
 
 import { StyledDragContainer } from '../styles';
@@ -14,6 +17,7 @@ const DragIconToPosition = ({
 }) => {
     const [isDragging, setIsDragging] = useState(false);
     const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
+    const [message, setMessage] = useState({ type: '', text: '' });
     const [initialOffset, setInitialOffset] = useState({ x: 0, y: 0 });
     
     const { setPages } = useSpace()
@@ -65,7 +69,9 @@ const DragIconToPosition = ({
         setDragStart({ x: e.clientX, y: e.clientY });
     };
 
-    const handleSave = () => {
+    const handleSave = async () => {
+        // TODO Optimisation: If multiple icons are dragged and positioned at once then can we look into using an updateMany here instead
+        // Update local state immediately
         setPages(prevPages => 
             prevPages.map(page => 
                 page.id === pageData.id 
@@ -83,6 +89,36 @@ const DragIconToPosition = ({
             )
         );
 
+        try {
+            const updatedPage = await updatePage(pageData.id, {
+                ...pageData,
+                themeConfig: {
+                    ...pageData.themeConfig,
+                    position: {
+                        x: dragPosition.x,
+                        y: dragPosition.y
+                    }
+                }
+            });
+            
+            if (updatedPage?.id) {
+                setMessage({ 
+                    type: 'success', 
+                    text: 'Page edited successfully!' 
+                });
+            }
+        } catch (error) {
+            // If save fails, revert the position
+            setPages(prevPages => 
+                prevPages.map(page => 
+                    page.id === pageData.id ? pageData : page
+                )
+            );
+            setMessage({ 
+                type: 'error', 
+                text: 'Failed to save position' 
+            });
+        }
         setDraggedIconPageId(null)
     }
 
@@ -92,8 +128,13 @@ const DragIconToPosition = ({
             onMouseDown={handleMouseDown}
         >
             { children }
+            {message.text && (
+                <StyledMessage className={message.type}>
+                    {message.text}
+                </StyledMessage>
+            )}
         </StyledDragContainer>
     );
 };
 
-export default DragIconToPosition;
+export default DragIconToPosition; 

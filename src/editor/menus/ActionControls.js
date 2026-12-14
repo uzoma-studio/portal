@@ -8,7 +8,7 @@ import { FaGear, FaEye } from "react-icons/fa6";
 import { FaSave } from "react-icons/fa";
 import { ImSpinner8 } from "react-icons/im";
 
-const ActionControls = ({ isBuildMode, setIsBuildMode, setShowEditSpaceModal, saveSpaceEdits, isSaving, saveStatus, setCurrentPageId }) => {
+const ActionControls = ({ isBuildMode, setIsBuildMode, setShowEditSpaceModal, saveSpaceEdits, isSaving, setCurrentPageId }) => {
 
   return (
     <>
@@ -17,13 +17,7 @@ const ActionControls = ({ isBuildMode, setIsBuildMode, setShowEditSpaceModal, sa
             isBuildMode ? 
                 <>
                     <MenuButtonContainer tooltipText="Preview" tooltipPosition="left">
-                        <StyledToolbarButton onClick={async () => {
-                            if (saveStatus !== 'saved') {
-                                const saved = await saveSpaceEdits({ autoSave: true, exitBuildMode: false });
-                                if (!saved) return;
-                            }
-                            setIsBuildMode(false);
-                        }} disabled={isSaving}>
+                        <StyledToolbarButton onClick={() => setIsBuildMode(false)}>
                             <FaEye />
                         </StyledToolbarButton>
                     </MenuButtonContainer>
@@ -37,9 +31,6 @@ const ActionControls = ({ isBuildMode, setIsBuildMode, setShowEditSpaceModal, sa
                             {isSaving ? <StyledSpinner /> : <FaSave />}
                         </StyledToolbarButton>
                     </MenuButtonContainer>
-                    <SaveStatus role="status" aria-live="polite">
-                        {saveStatus === 'saving' ? 'Saving…' : saveStatus === 'error' ? 'Save failed · click save to retry' : saveStatus === 'unsaved' ? '' : 'Saved'}
-                    </SaveStatus>
 
                 </>
                 :
@@ -60,13 +51,6 @@ export const StyledContainer = styled.div`
   display: flex;
   gap: 1rem;
   z-index: 1000;
-`;
-
-const SaveStatus = styled.span`
-  align-self: center;
-  color: var(--primary-color, #333);
-  font-size: 0.8rem;
-  white-space: nowrap;
 `;
 
 const pulse = keyframes`
