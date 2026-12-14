@@ -141,12 +141,11 @@ const RenderSpaceImages = ({ isBuildMode, currentEditImageId, setCurrentEditImag
                                     tooltipText = linkToPage
                                 } else if(typeof linkToPage === 'object' && linkToPage.contentType === 'page'){
                                     tooltipText = linkToPage.title
+                                } else if(typeof linkToPage === 'number') {
+                                    tooltipText = pages?.find(p => p.id === linkToPage )?.title
                                 } else {
                                     tooltipText = 'Internal link'
                                 }
-                                // const tooltipText = typeof linkToPage === 'string'
-                                //     ? linkToPage
-                                //     : pages?.find(p => p.id === linkToPage )?.title || 'Internal link';
                                 return <StyledImageTooltip>{tooltipText}</StyledImageTooltip>;
                             })()}
                         </StyledSpaceImage>
