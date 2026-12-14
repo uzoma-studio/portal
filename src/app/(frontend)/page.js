@@ -8,6 +8,7 @@ import AuthButton from '@/widgets/Authentication/AuthButton'
 import UserProfile from '@/widgets/Authentication/UserProfile'
 import AuthModal from '@/widgets/Authentication/AuthModal'
 import { useAuth } from '@/context/AuthProvider'
+import SpacesDashboard from '@/widgets/Spaces/SpacesDashboard'
 
 const features = [
   {
@@ -30,6 +31,8 @@ const features = [
 const Home = () => {
   const { user } = useAuth()
   const [showAuthModal, setShowAuthModal] = useState(false)
+
+  if (user) return <SpacesDashboard />
   
   return (
     <div className="min-h-screen flex flex-col text-indigo-900 bg-yellow-50">
