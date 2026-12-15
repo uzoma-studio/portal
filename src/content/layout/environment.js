@@ -1,42 +1,48 @@
 import React from 'react'
 
-const Environment = ({ environment }) => {
+export const environmentNames = ['park', 'night', 'beach', 'ocean', 'city']
+
+const Environment = ({ environment, contained = false }) => {
+    // Fill the full page when contained; standalone space backgrounds remain viewport-sized.
+    const halfHeightClass = contained ? 'h-1/2' : 'h-[50vh]'
+    const environmentClass = `${contained ? 'absolute inset-0' : 'fixed top-0 left-0 h-screen'} w-full -z-[2] overflow-hidden animate-fade-in`
+
     // environment components
-    const sky = <div className="h-[50vh] bg-[#87C1E9]" />
-    const grass = <div className="h-[50vh] bg-[#89BA38]" />
-    const nightSky = <div className="h-[50vh] bg-[#1a1a2e]" />
-    const concrete = <div className="h-[50vh] bg-[#808080]" />
-    const water = <div className="h-[50vh] bg-[#0077be]" />
-    const sand = <div className="h-[50vh] bg-[#e6be8a]" />
+    const sky = <div className={`${halfHeightClass} bg-[#87C1E9]`} />
+    const grass = <div className={`${halfHeightClass} bg-[#89BA38]`} />
+    const nightSky = <div className={`${halfHeightClass} bg-[#1a1a2e]`} />
+    const concrete = <div className={`${halfHeightClass} bg-[#808080]`} />
+    const water = <div className={`${halfHeightClass} bg-[#0077be]`} />
+    const sand = <div className={`${halfHeightClass} bg-[#e6be8a]`} />
   
     // environment configurations
     const environments = {
         park: (
-            <div className="fixed top-0 left-0 w-full h-screen -z-[2] overflow-hidden animate-fade-in">
+            <div className={environmentClass}>
                 {sky}
                 {grass}
             </div>
         ),
         night: (
-            <div className="fixed top-0 left-0 w-full h-screen -z-[2] overflow-hidden animate-fade-in">
+            <div className={environmentClass}>
                 {nightSky}
                 {concrete}
             </div>
         ),
         beach: (
-            <div className="fixed top-0 left-0 w-full h-screen -z-[2] overflow-hidden animate-fade-in">
+            <div className={environmentClass}>
                 {sky}
                 {sand}
             </div>
         ),
         ocean: (
-            <div className="fixed top-0 left-0 w-full h-screen -z-[2] overflow-hidden animate-fade-in">
+            <div className={environmentClass}>
                 {sky}
                 {water}
             </div>
         ),
         city: (
-            <div className="fixed top-0 left-0 w-full h-screen -z-[2] overflow-hidden animate-fade-in">
+            <div className={environmentClass}>
                 {sky}
                 {concrete}
             </div>

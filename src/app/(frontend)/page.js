@@ -9,6 +9,7 @@ import UserProfile from '@/widgets/Authentication/UserProfile'
 import AuthModal from '@/widgets/Authentication/AuthModal'
 import { useAuth } from '@/context/AuthProvider'
 import SpacesDashboard from '@/widgets/Spaces/SpacesDashboard'
+import Environment, { environmentNames } from '@/content/layout/environment'
 
 const features = [
   {
@@ -30,12 +31,19 @@ const features = [
 
 const Home = () => {
   const { user } = useAuth()
+  const [homeEnvironment, setHomeEnvironment] = useState(environmentNames[0])
   const [showAuthModal, setShowAuthModal] = useState(false)
+
+  React.useEffect(() => {
+    const randomIndex = Math.floor(Math.random() * environmentNames.length)
+    setHomeEnvironment(environmentNames[randomIndex])
+  }, [])
 
   if (user) return <SpacesDashboard />
   
   return (
-    <div className="min-h-screen flex flex-col text-indigo-900 bg-yellow-50">
+    <div className="relative isolate min-h-screen flex flex-col text-indigo-900">
+      <Environment environment={homeEnvironment} contained />
       {/* Fixed Header at Top */}
       <header className="w-full px-4 py-4 max-w-7xl mx-auto">
         <div className="flex items-center w-full">
@@ -112,7 +120,7 @@ const Home = () => {
         </div>
       </section>
 
-      <div className='my-32' id="explore">
+      <div className='relative z-10 my-0 bg-yellow-50 py-32' id="explore">
         <PortalJumpingSection />
       </div>
 
