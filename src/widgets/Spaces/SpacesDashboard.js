@@ -6,38 +6,7 @@ import Image from 'next/image'
 import { useAuth } from '@/context/AuthProvider'
 import AuthButton from '@/widgets/Authentication/AuthButton'
 import UserProfile from '@/widgets/Authentication/UserProfile'
-
-const SpaceCard = ({ space }) => (
-  <Link href={`/${space.domain}`} className="group block min-w-0 text-indigo-950 no-underline">
-    <div
-      className="relative aspect-[4/3] w-full overflow-hidden rounded-xl shadow-sm transition group-hover:-translate-y-1 group-hover:shadow-lg h-[200px] w-[80%]"
-      style={{
-        backgroundColor: space.backgroundColor,
-        backgroundImage: space.coverImageUrl
-          ? `url("${space.coverImageUrl}")`
-          : `linear-gradient(135deg, ${space.backgroundColor}, ${space.secondaryColor})`,
-        backgroundSize: 'contain',
-        backgroundPosition: 'center',
-        backgroundRepeat: 'no-repeat'
-      }}
-      role="img"
-      aria-label={`${space.name} cover`}
-    >
-      {!space.coverImageUrl && (
-        <span className="absolute inset-0 flex items-center justify-center bg-black/10 text-5xl font-bold text-white">
-          {space.name?.charAt(0) || 'S'}
-        </span>
-      )}
-    </div>
-    <h3 className="mt-3 text-lg font-semibold">{space.name}</h3>
-  </Link>
-)
-
-const SpacesGrid = ({ spaces }) => (
-  <div className="grid w-full grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
-    {spaces.map(space => <SpaceCard key={space.id} space={space} />)}
-  </div>
-)
+import SpaceCards from '@/widgets/Spaces/SpaceCards'
 
 const SpacesDashboard = () => {
   const { user, loading: authLoading } = useAuth()
@@ -144,7 +113,7 @@ const SpacesDashboard = () => {
             {isLoadingOwned ? (
               <p className="text-gray-600">Loading your spaces…</p>
             ) : ownedSpaces.length ? (
-              <SpacesGrid spaces={ownedSpaces} />
+              <SpaceCards spaces={ownedSpaces} />
             ) : (
               <p className="text-gray-600">
                 You haven’t created a space yet. <Link className="font-semibold text-purple-700 underline" href="/create">Create your first space</Link>.
@@ -158,7 +127,7 @@ const SpacesDashboard = () => {
           {isLoadingExplore ? (
             <p className="text-gray-600">Loading spaces…</p>
           ) : exploreSpaces.length ? (
-            <SpacesGrid spaces={exploreSpaces} />
+            <SpaceCards spaces={exploreSpaces} />
           ) : (
             <p className="text-gray-600">No other spaces to explore yet.</p>
           )}
