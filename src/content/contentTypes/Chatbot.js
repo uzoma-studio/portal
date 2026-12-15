@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useContext } from 'react'
+import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import styled from 'styled-components'
 import Image from 'next/image';
@@ -48,6 +48,11 @@ const ChatWrapper = styled.div`
                 color: ${props => props.$theme?.style?.primaryColor || '#222'};
             }
         }
+    }
+
+    .chat {
+        max-height: 400px;
+        overflow-y: auto;
     }
 
     .bot-messages {
@@ -117,6 +122,7 @@ const ChatWrapper = styled.div`
             margin: unset;
             padding: 20px;
             max-height: 85vh;
+            overflow-y: auto;
         }
 
         .exit-btn {
@@ -135,12 +141,6 @@ export default function Chatbot ({ data, sideMargins }) {
     }, [])
 
     const [nodesToShowIds, setNodesToShowIds] = useState(["intro"])
-    const bottomRef = useRef(null);
-
-    useEffect(() => {
-        // 👇️ scroll to bottom every time messages change
-        bottomRef.current?.scrollIntoView({behavior: 'smooth'});
-    }, [nodesToShowIds]);
 
     const getCurrentNode = (id) => {   
         return chat.nodes.find(message => message.id === id)
@@ -181,11 +181,13 @@ export default function Chatbot ({ data, sideMargins }) {
         >
             <div className='chat' id='chat'>
                 {
-                    Object.keys(chat).length > 0 && nodesToShowIds.map(
-                        (nodeId, index) =>
+                    Object.keys(chat).length > 0 && nodesToShowIds
+                        .map((nodeId, index) => ({ nodeId, index }))
+                        .reverse()
+                        .map(({ nodeId, index }) =>
                             <div key={`${nodeId}-${index}`}> {/* see note on index in getReplyOptions */}
                                 { chat.avatar && <Image src={chat.avatar.url} width={75} height={75} alt="chat avatar" className='avatar'/> }
-                                <div className='bot-messages' ref={bottomRef}>
+                                <div className='bot-messages'>
                                     { createMessageNode(nodeId) }
                                 </div>
                                 <div className='reply-options'> { getReplyOptions(nodeId, index) }</div>

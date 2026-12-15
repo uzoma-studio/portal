@@ -53,7 +53,7 @@ export const StyledContainer = styled.div`
   z-index: 1000;
 `;
 
-const pulse = keyframes`
+export const pulse = keyframes`
   0% {
     transform: scale(1);
   }
@@ -65,7 +65,7 @@ const pulse = keyframes`
   }
 `;
 
-const pulseCircle = keyframes`
+export const pulseCircle = keyframes`
   0% {
     transform: scale(0.6);
     opacity: 0.3;

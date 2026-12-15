@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useRef, useEffect } from 'react';
+import { useState } from 'react';
 import styled from 'styled-components'
 import { useSpace } from '@/context/SpaceProvider';
 
@@ -47,13 +47,6 @@ const Chat = ({ data }) => {
 
     const username = user ? user.username : 'Guest'
 
-    const bottomRef = useRef(null);
-
-    useEffect(() => {
-        // Scroll to the bottom when messages update
-        bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
-    }, [messages]);
-
     const sendMessage = async () => {
         if (!message.trim()) return;
 
@@ -80,7 +73,7 @@ const Chat = ({ data }) => {
         <ChatWrapper $theme={settings.theme}>
             <div className='chat-container'>
                 {
-                    data.length > 0 &&
+                    messages.length > 0 &&
                         <ul style={{ maxHeight: '300px', overflowY: 'auto' }}>
                             {messages.map((msg) => (
                                 <li key={msg.id} style={{display: 'flex', justifyContent: 'space-between'}}>
@@ -88,7 +81,6 @@ const Chat = ({ data }) => {
                                     <span style={{marginRight: '.25rem', fontSize: '.75rem'}}>{parseTimeFromISO(msg.timestamp).time}</span>
                                 </li>
                             ))}
-                            <div ref={bottomRef} />
                         </ul>
                 }
                 <div className='input-box-container'>

@@ -3,6 +3,7 @@ import styled, { css } from 'styled-components'
 import { MdMenu } from 'react-icons/md'
 import { useSpace } from '@/context/SpaceProvider'
 import CloseButton from '@/uiComponents/closeButton'
+import { pulse, pulseCircle } from '../ActionControls'
 
 const PagesSidebar = ({ setCurrentPageId }) => {
 

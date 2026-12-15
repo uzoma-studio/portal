@@ -48,7 +48,7 @@ const ContentType = ({ pageData, contentTypeId, setIsPageIndex }) => {
             case chatbot:
                 return getContentByPageContentType('chatbot', contentTypeId)
             case chat:
-                return getContentBySpaceId('chat-messages', spaceId, 'date', 50)
+                return getContentBySpaceId('chat-messages', spaceId, '-timestamp', 50)
             case product:
                 return getContentBySpaceId('products', spaceId)
             default:

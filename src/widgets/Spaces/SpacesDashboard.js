@@ -93,7 +93,7 @@ const SpacesDashboard = () => {
     <div className="min-h-screen bg-yellow-50 text-indigo-950">
       <header className="mx-auto flex w-full max-w-7xl items-center px-4 py-4">
         <Link href="/" className="flex items-center gap-3">
-          <Image src="/logo.png" alt="Portal logo" width={48} height={48} className='pr-4' />
+          <Image src="/logo.png" alt="Portal logo" width={48} height={48} className='pr-1' />
           <span className="font-mono text-lg">Portal</span>
         </Link>
         <div className="ml-auto flex items-center gap-4">
