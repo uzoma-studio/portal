@@ -46,7 +46,7 @@ const RenderSpaceImages = ({ isBuildMode, currentEditImageId, setCurrentEditImag
     
     return (
         <>
-            { spaceImages.map(({ id, image, position, size, linkToPage }, index) => {
+            { spaceImages.map(({ id, image, position, size, linkToPage, rotation = 0, flipX = false, flipY = false }, index) => {
                 // Calculate pixel positions from percentages
                 
                 const pixelX = (position.x / 100) * currentDimensions.width
@@ -144,6 +144,9 @@ const RenderSpaceImages = ({ isBuildMode, currentEditImageId, setCurrentEditImag
                             $hasLink={!!linkToPage}
                             $isCurrentEditImage={currentEditImageId === id}
                             $isBuildMode={isBuildMode}
+                            $rotation={rotation}
+                            $flipX={flipX}
+                            $flipY={flipY}
                             onDragStart={(e) => e.preventDefault()}
                         >
                             <Image
@@ -197,10 +200,11 @@ export const StyledSpaceImage = styled.div`
         return props.$isCurrentEditImage ? 'move' : 'grab';
     }};
     transition: transform 0.2s ease;
+    transform: rotate(${props => props.$rotation || 0}deg) scaleX(${props => props.$flipX ? -1 : 1}) scaleY(${props => props.$flipY ? -1 : 1});
 
     ${props => props.$hasLink && `
         &:hover {
-            transform: scale(1.05);
+            transform: rotate(${props.$rotation || 0}deg) scaleX(${props.$flipX ? -1 : 1}) scaleY(${props.$flipY ? -1 : 1}) scale(1.05);
         }
     `}
 `

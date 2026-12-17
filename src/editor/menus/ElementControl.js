@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import styled from 'styled-components'
-import { MdEdit, MdDelete, MdLink } from 'react-icons/md'
+import { MdEdit, MdDelete, MdLink, MdRotateRight, MdFlip } from 'react-icons/md'
 import { useSpace } from '@/context/SpaceProvider'
 import { handleMediaDelete } from '@/utils/helpers'
 import { useSaveDraft } from '@/hooks/useSaveDraft'
@@ -84,6 +84,24 @@ const ElementControl = ({
         }
     }
 
+    const updateTransform = (patch) => {
+        if (selectedImageId) {
+            const updatedImages = spaceImages.map(image => image.id === selectedImageId
+                ? { ...image, ...patch, isEdited: true } : image);
+            setImages(updatedImages);
+            saveDraft(updatedImages);
+        } else if (selectedTextId) {
+            const updatedTexts = spaceTexts.map(text => text.id === selectedTextId
+                ? { ...text, ...patch, isEdited: true } : text);
+            setTexts(updatedTexts);
+            saveDraft(undefined, updatedTexts);
+        }
+    };
+
+    const selectedElement = isText
+        ? spaceTexts.find(text => text.id === selectedTextId)
+        : spaceImages.find(image => image.id === selectedImageId);
+
     const handleDelete = async () => {
         if (selectedImageId) {
             // Delete image from space
@@ -137,17 +155,6 @@ const ElementControl = ({
                 <IconButton 
                     onClick={(e) => {
                         e.stopPropagation();
-                        handleDelete();
-                    }}
-                    title="Delete"
-                    aria-label="Delete element"
-                    $danger
-                >
-                    <MdDelete />
-                </IconButton>
-                <IconButton 
-                    onClick={(e) => {
-                        e.stopPropagation();
                         setShowLinkModal(!showLinkModal);
                     }}
                     title={isText ? "Link text" : "Link image"}
@@ -155,6 +162,23 @@ const ElementControl = ({
                     $active={showLinkModal}
                 >
                     <MdLink />
+                </IconButton>
+                <IconButton onClick={() => updateTransform({ rotation: ((selectedElement?.rotation || 0) + 90) % 360 })}
+                    title="Rotate 90° clockwise" aria-label="Rotate 90 degrees clockwise"><MdRotateRight /></IconButton>
+                <IconButton onClick={() => updateTransform({ flipX: !selectedElement?.flipX })}
+                    title="Flip horizontally" aria-label="Flip horizontally"><MdFlip /></IconButton>
+                <IconButton onClick={() => updateTransform({ flipY: !selectedElement?.flipY })}
+                    title="Flip vertically" aria-label="Flip vertically"><MdFlip style={{ transform: 'rotate(90deg)' }} /></IconButton>
+                <IconButton 
+                    onClick={(e) => {
+                        e.stopPropagation();
+                        handleDelete();
+                    }}
+                    title="Delete"
+                    aria-label="Delete element"
+                    $danger
+                >
+                    <MdDelete />
                 </IconButton>
             </StyledElementControlContainer>
 

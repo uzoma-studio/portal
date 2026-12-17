@@ -176,6 +176,9 @@ const Index = () => {
                                     image: imageUpload,
                                     size: image.size,
                                     position: image.position,
+                                    rotation: image.rotation || 0,
+                                    flipX: !!image.flipX,
+                                    flipY: !!image.flipY,
                                     linkToPage: image.linkToPage
                                 });
                             } else {
@@ -197,6 +200,9 @@ const Index = () => {
                                 ...updatedImages[idx],
                                 size: image.size,
                                 position: image.position,
+                                rotation: image.rotation || 0,
+                                flipX: !!image.flipX,
+                                flipY: !!image.flipY,
                                 linkToPage: image.linkToPage
                             };
                         }

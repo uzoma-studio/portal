@@ -48,7 +48,7 @@ const RenderSpaceTexts = ({ isBuildMode, currentEditTextId, setCurrentEditTextId
     
     return (
         <>
-            { spaceTexts?.map(({ id, content, fontSize, fontColor, position, size, linkToPage }, index) => {
+            { spaceTexts?.map(({ id, content, fontSize, fontColor, position, size, linkToPage, rotation = 0, flipX = false, flipY = false }, index) => {
                 // Calculate pixel positions from percentages
                 const pixelX = (position.x / 100) * currentDimensions.width
                 const pixelY = (position.y / 100) * currentDimensions.height
@@ -125,6 +125,9 @@ const RenderSpaceTexts = ({ isBuildMode, currentEditTextId, setCurrentEditTextId
                             $isBuildMode={isBuildMode}
                             $isCurrentEdit={currentEditTextId === id}
                             $hasLink={!!linkToPage}
+                            $rotation={rotation}
+                            $flipX={flipX}
+                            $flipY={flipY}
                             onDragStart={(e) => e.preventDefault()}
                         >
                             {content}
@@ -170,10 +173,11 @@ export const StyledSpaceText = styled.div`
     border-radius: 4px;
     background: ${props => props.$isCurrentEdit ? 'rgba(74, 144, 226, 0.1)' : 'transparent'};
     transition: all 0.2s ease;
+    transform: rotate(${props => props.$rotation || 0}deg) scaleX(${props => props.$flipX ? -1 : 1}) scaleY(${props => props.$flipY ? -1 : 1});
     
     ${props => props.$hasLink && `
         &:hover {
-            transform: scale(1.02);
+            transform: rotate(${props.$rotation || 0}deg) scaleX(${props.$flipX ? -1 : 1}) scaleY(${props.$flipY ? -1 : 1}) scale(1.02);
             opacity: 0.8;
         }
     `}
