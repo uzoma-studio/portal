@@ -6,7 +6,7 @@ import { getLastVisitedSpace } from "../../utils/spaces";
 import { useAuth } from "@/context/AuthProvider";
 import { useSpace } from "@/context/SpaceProvider";
 
-const LoginForm = ({ onClose, isAuthPage }) => {
+const LoginForm = ({ onClose, isAuthPage, onForgotPassword }) => {
   // const [email, setEmail] = useState("");
   // const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -77,7 +77,7 @@ const LoginForm = ({ onClose, isAuthPage }) => {
         placeholder="Password"
         required
       />
-      <label className="flex">
+      <label className="flex text-xs">
         Show Password
         <input
           type="checkbox"
@@ -88,6 +88,11 @@ const LoginForm = ({ onClose, isAuthPage }) => {
       <button type="submit" className="default-button">
         Log In
       </button>
+      {onForgotPassword && (
+        <button type="button" className="auth-link-button" onClick={onForgotPassword}>
+          Forgot password?
+        </button>
+      )}
       {message && <p className={loading ? "animate-pulse" : ""}>{message}</p>}
     </form>
   );

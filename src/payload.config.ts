@@ -6,6 +6,7 @@ import { payloadCloudPlugin } from '@payloadcms/payload-cloud'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import path from 'path'
 import { buildConfig } from 'payload'
+import { resendAdapter } from '@payloadcms/email-resend'
 import { fileURLToPath } from 'url'
 import sharp from 'sharp'
 
@@ -29,8 +30,19 @@ import { FeaturedSpaces } from './collections/FeaturedSpaces'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
+const configuredFromAddress = process.env.EMAIL_FROM_ADDRESS?.trim() || ''
+const emailFromAddress = configuredFromAddress.match(/<([^>]+)>/)?.[1] || configuredFromAddress
 
 export default buildConfig({
+  ...(process.env.RESEND_API_KEY && process.env.EMAIL_FROM_ADDRESS
+    ? {
+        email: resendAdapter({
+          apiKey: process.env.RESEND_API_KEY,
+          defaultFromAddress: emailFromAddress,
+          defaultFromName: 'Portal',
+        }),
+      }
+    : {}),
   admin: {
     user: Users.slug,
     importMap: {

@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react'
 import styled from 'styled-components'
 import LoginForm from '../../../widgets/Authentication/LoginForm'
 import SignupForm from '../../../widgets/Authentication/SignupForm'
+import ForgotPasswordForm from '../../../widgets/Authentication/ForgotPasswordForm'
 import Image from 'next/image'
 
 const StyledAuthPage = styled.div`
@@ -63,6 +64,19 @@ const StyledAuthPage = styled.div`
                 input, button {
                     margin: .5rem 0;
                 }
+
+                button.auth-link-button {
+                    padding: 0;
+                    border: 0;
+                    color: #4a90e2;
+                    background: transparent;
+                    text-decoration: underline;
+                    cursor: pointer;
+
+                    &:hover {
+                        color: #357abd;
+                    }
+                }
             }
         }
     }
@@ -70,6 +84,13 @@ const StyledAuthPage = styled.div`
 
 const AuthPage = () => {
     const [formType, setFormType] = useState('login')
+    const [passwordResetMessage, setPasswordResetMessage] = useState('')
+
+    useEffect(() => {
+        if (new URLSearchParams(window.location.search).get('password-reset') === 'success') {
+            setPasswordResetMessage('Your password has been updated. Log in with your new password.')
+        }
+    }, [])
 
     return (
         <StyledAuthPage>
@@ -86,7 +107,7 @@ const AuthPage = () => {
                 <div className="modal-tabs">
                     <button
                         onClick={() => setFormType('login')}
-                        className={formType === 'login' ? 'active' : ''}
+                        className={formType !== 'signup' ? 'active' : ''}
                     >
                         Login
                     </button>
@@ -99,7 +120,14 @@ const AuthPage = () => {
                 </div>
 
                 <div className="modal-body">
-                    {formType === 'login' ? <LoginForm isAuthPage={true} /> : <SignupForm isAuthPage={true} />}
+                    {passwordResetMessage && <p role="status">{passwordResetMessage}</p>}
+                    {formType === 'login' ? (
+                        <LoginForm isAuthPage={true} onForgotPassword={() => setFormType('forgot')} />
+                    ) : formType === 'forgot' ? (
+                        <ForgotPasswordForm onBackToLogin={() => setFormType('login')} />
+                    ) : (
+                        <SignupForm isAuthPage={true} />
+                    )}
                 </div>
             </div>
         </StyledAuthPage>

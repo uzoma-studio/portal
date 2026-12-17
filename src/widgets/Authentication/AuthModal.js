@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react';
 import LoginForm from './LoginForm';
 import SignupForm from './SignupForm';
+import ForgotPasswordForm from './ForgotPasswordForm';
 import styled from 'styled-components';
 import CloseButton from '@/uiComponents/closeButton';
 import { useSpace } from '@/context/SpaceProvider';
@@ -52,8 +53,13 @@ const AuthModal = ({ isOpen, onClose }) => {
 
                 {/* Render the appropriate form */}
                 <div className="modal-body">
-                    {formType === 'login' ? <LoginForm onClose={onClose} /> 
-                                            : <SignupForm onClose={onClose} />}
+                    {formType === 'login' ? (
+                        <LoginForm onClose={onClose} onForgotPassword={() => setFormType('forgot')} />
+                    ) : formType === 'forgot' ? (
+                        <ForgotPasswordForm onBackToLogin={() => setFormType('login')} />
+                    ) : (
+                        <SignupForm onClose={onClose} />
+                    )}
                 </div>
             </div>
         </StyledModalOverlay>
@@ -130,6 +136,22 @@ const StyledModalOverlay = styled.div`
           border: 2px solid #222;
           color: #222;
           background: #fff;
+        }
+      }
+
+      button.auth-link-button {
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        color: #4a90e2;
+        background: transparent;
+        text-decoration: underline;
+        cursor: pointer;
+
+        &:hover {
+          border: 0;
+          color: #357abd;
+          background: transparent;
         }
       }
     }
