@@ -159,6 +159,7 @@ const Index = () => {
         setIsSaving(true);
         let uploadedCoverId = null;
         try {
+            const uploadedMediaByPreviewId = new Map();
             // Start with existing non-preview images
             const updatedImages = spaceImages.filter(img => !img.isPreview);
             
@@ -169,9 +170,13 @@ const Index = () => {
                         try {
                             // Draft image files stay in IndexedDB until the user saves the space.
                             const file = image.file || await getDraftImage(image.localId);
-                            const imageUpload = image.image?.id || (file ? await handleMediaUpload(file) : null);
+                            const uploadedMedia = image.image?.id
+                                ? image.image
+                                : (file ? await handleMediaUpload(file, true) : null);
+                            const imageUpload = uploadedMedia?.id || null;
 
                             if (imageUpload) {
+                                uploadedMediaByPreviewId.set(image.id, uploadedMedia);
                                 updatedImages.push({
                                     image: imageUpload,
                                     size: image.size,
@@ -226,23 +231,55 @@ const Index = () => {
             const captureRoot = document.querySelector('[data-space-capture]');
             let coverImage = space.coverImage?.id || space.coverImage || null;
             if (captureRoot) {
+                let snapshotStage = 'prepare image previews';
                 try {
+                    // Use the uploaded media URLs for the capture. The temporary blob
+                    // previews can be visible in the editor but are unreliable in html-to-image.
+                    if (uploadedMediaByPreviewId.size) {
+                        setImages(spaceImages.map(image => {
+                            const uploadedMedia = uploadedMediaByPreviewId.get(image.id);
+                            return uploadedMedia
+                                ? { ...image, image: { ...image.image, ...uploadedMedia } }
+                                : image;
+                        }));
+                        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+                    }
+
+                    snapshotStage = 'wait for images to load';
                     if (document.fonts?.ready) await document.fonts.ready;
-                    await Promise.all(Array.from(captureRoot.querySelectorAll('img')).map(img => img.decode?.().catch(() => undefined)));
+                    await Promise.all(Array.from(captureRoot.querySelectorAll('img')).map(async img => {
+                        if (img.complete && img.naturalWidth > 0) return;
+                        await img.decode();
+                        if (img.naturalWidth === 0) {
+                            throw new Error(`Image failed to load for snapshot: ${img.currentSrc || img.src}`);
+                        }
+                    }));
+                    if (process.env.NODE_ENV !== 'production') {
+                        const snapshotImageSources = Array.from(captureRoot.querySelectorAll('img')).map(img => ({
+                            alt: img.alt,
+                            src: img.currentSrc || img.src,
+                            ignored: !!img.closest('[data-snapshot-ignore]'),
+                        }));
+                    }
                     captureRoot.setAttribute('data-space-capturing', 'true');
+                    snapshotStage = 'render snapshot';
                     const blob = await toBlob(captureRoot, {
                         cacheBust: true,
                         pixelRatio: 1,
-                        filter: node => !node.hasAttribute?.('data-snapshot-ignore'),
+                        filter: node => !node.closest?.('[data-snapshot-ignore]'),
                     });
                     if (!blob) throw new Error('Could not create a snapshot image');
                     const file = new File([blob], `${space.domain || 'space'}-cover.png`, { type: blob.type || 'image/png' });
+                    snapshotStage = 'upload snapshot';
                     const uploadedCover = await handleMediaUpload(file, true);
                     uploadedCoverId = uploadedCover?.id || null;
                     if (!uploadedCoverId) throw new Error('Snapshot upload returned no media ID');
                     coverImage = uploadedCoverId;
                 } catch (snapshotError) {
-                    console.error('Could not refresh space cover snapshot:', snapshotError);
+                    const errorDetails = snapshotError instanceof Error
+                        ? `${snapshotError.name}: ${snapshotError.message}${snapshotError.stack ? `\n${snapshotError.stack}` : ''}`
+                        : `${Object.prototype.toString.call(snapshotError)} ${JSON.stringify(snapshotError) || String(snapshotError)}`;
+                    console.error(`Could not refresh space cover snapshot during ${snapshotStage}: ${errorDetails}`);
                 } finally {
                     captureRoot.removeAttribute('data-space-capturing');
                 }

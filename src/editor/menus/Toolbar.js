@@ -57,7 +57,7 @@ const Toolbar = ({ pageData, backgroundDimensions }) => {
            { 
                 currentOpenModal && 
                     currentOpenModal !== 'text' ?
-                        <ModalWrapper tabName={`Add ${currentOpenModal}`} modalCloseFn={() => setCurrentOpenModal(null)} isFullHeight={currentOpenModal === 'page'}>
+                        <ModalWrapper tabName={`Add ${currentOpenModal}`} modalCloseFn={() => setCurrentOpenModal(null)} isFullHeight={currentOpenModal === 'page' || currentOpenModal === 'image'}>
                             { modals[currentOpenModal] }
                         </ModalWrapper>
                         :

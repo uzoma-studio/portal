@@ -152,6 +152,8 @@ const RenderSpaceImages = ({ isBuildMode, currentEditImageId, setCurrentEditImag
                             <Image
                                 src={image.url} 
                                 alt={image.alt || `space image ${image.filename}`}
+                                // Preview images use blob URLs until the space is saved; bypass Next's optimizer for those.
+                                unoptimized={image.url?.startsWith('blob:') || image.url?.startsWith('data:')}
                                 fill
                                 style={{ objectFit: 'contain' }}
                                 onLoad={(event) => {

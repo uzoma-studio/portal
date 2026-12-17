@@ -4,7 +4,7 @@ import CloseButton from '@/uiComponents/closeButton'
 
 const ModalWrapper = ({ children, tabName, modalCloseFn, isCreatePageMode=true, isFullHeight=false, zIndex }) => {
     return (
-        <StyledModalOverlay onClick={modalCloseFn} $zIndex={zIndex}>
+        <StyledModalOverlay data-snapshot-ignore onClick={modalCloseFn} $zIndex={zIndex}>
         <StyledModalContent
             $isCreatePageMode={isCreatePageMode}
             $isFullHeight={isFullHeight}
